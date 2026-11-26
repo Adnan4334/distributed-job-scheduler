@@ -33,6 +33,15 @@ This project implements a distributed job scheduling system where:
 ### 🔐 Login Page
 ![Login Page](Screenshots/Login%20page.png)
 
+### 🛠 Admin Dashboard
+![Admin Dashboard](Screenshots/Admin%20Dashboard.png)
+
+### 📋 All Jobs (Admin)
+![All Jobs](Screenshots/All%20Jobs.png)
+
+### 👥 Users (Admin)
+![Users](Screenshots/Users.png)
+
 ### 📊 User Dashboard
 ![User Dashboard](Screenshots/User%20dashboard.png)
 
@@ -50,15 +59,6 @@ This project implements a distributed job scheduling system where:
 
 ### ⚙ Workers & Their Status
 ![Workers Status](Screenshots/Workers%20and%20there%20status.png)
-
-### 🛠 Admin Dashboard
-![Admin Dashboard](Screenshots/Admin%20Dashboard.png)
-
-### 📋 All Jobs (Admin)
-![All Jobs](Screenshots/All%20Jobs.png)
-
-### 👥 Users (Admin)
-![Users](Screenshots/Users.png)
 
 ---
 
