@@ -1,3 +1,9 @@
+# =============================================================
+# Distributed Job Scheduler — Database Helper
+# Author : Shaikh Adnan Iqbal
+# GitHub : https://github.com/Adnan4334
+# License: MIT — Copyright (c) 2024 Shaikh Adnan Iqbal
+# =============================================================
 import mysql.connector
 from mysql.connector import pooling
 from config import Config

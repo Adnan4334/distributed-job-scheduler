@@ -1,3 +1,9 @@
+# =============================================================
+# Distributed Job Scheduler — Flask Application
+# Author : Shaikh Adnan Iqbal
+# GitHub : https://github.com/Adnan4334
+# License: MIT — Copyright (c) 2024 Shaikh Adnan Iqbal
+# =============================================================
 import os
 import logging
 from functools import wraps

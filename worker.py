@@ -1,3 +1,9 @@
+# =============================================================
+# Distributed Job Scheduler — Worker Node
+# Author : Shaikh Adnan Iqbal
+# GitHub : https://github.com/Adnan4334
+# License: MIT — Copyright (c) 2024 Shaikh Adnan Iqbal
+# =============================================================
 """
 Distributed Job Scheduler - Worker Node
 Usage: python worker.py --name Worker-1 --master http://127.0.0.1:5000 --capacity 2

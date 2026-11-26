@@ -1,3 +1,9 @@
+# =============================================================
+# Distributed Job Scheduler — Background Scheduler
+# Author : Shaikh Adnan Iqbal
+# GitHub : https://github.com/Adnan4334
+# License: MIT — Copyright (c) 2024 Shaikh Adnan Iqbal
+# =============================================================
 import threading
 import time
 import logging
