@@ -31,34 +31,34 @@ This project implements a distributed job scheduling system where:
 ## 🖼️ Screenshots
 
 ### 🔐 Login Page
-![Login Page](Screenshoots/Screenshot%202026-11-26%20111851.png)
+![Login Page](Screenshots/Login%20page.png)
 
-### 📝 Register Page
-![Register Page](Screenshoots/Screenshot%202026-11-26%20111921.png)
-
-### 📊 Dashboard — Overview
-![Dashboard Overview](Screenshoots/Screenshot%202026-11-26%20111936.png)
-
-### ⚙ Dashboard — Worker Nodes
-![Worker Nodes](Screenshoots/Screenshot%202026-11-26%20111945.png)
+### 📊 User Dashboard
+![User Dashboard](Screenshots/User%20dashboard.png)
 
 ### ➕ Submit Job
-![Submit Job](Screenshoots/Screenshot%202026-11-26%20111955.png)
+![Submit Job](Screenshots/Submit%20Job.png)
 
 ### 📋 Job History
-![Job History](Screenshoots/Screenshot%202026-11-26%20112025.png)
+![Job History](Screenshots/Job%20History.png)
 
-### 🔍 Job Detail Modal
-![Job Detail](Screenshoots/Screenshot%202026-11-26%20112036.png)
+### 📋 Users Job
+![Users Job](Screenshots/Users%20Job.png)
 
-### 🛠 Admin Panel — Overview
-![Admin Overview](Screenshoots/Screenshot%202026-11-26%20112046.png)
+### 🔔 Notifications
+![Notifications](Screenshots/Notification.png)
 
-### 👥 Admin Panel — Users & Workers
-![Admin Users](Screenshoots/Screenshot%202026-11-26%20112057.png)
+### ⚙ Workers & Their Status
+![Workers Status](Screenshots/Workers%20and%20there%20status.png)
 
-### ⚙ Admin Panel — Settings
-![Admin Settings](Screenshoots/Screenshot%202026-11-26%20112109.png)
+### 🛠 Admin Dashboard
+![Admin Dashboard](Screenshots/Admin%20Dashboard.png)
+
+### 📋 All Jobs (Admin)
+![All Jobs](Screenshots/All%20Jobs.png)
+
+### 👥 Users (Admin)
+![Users](Screenshots/Users.png)
 
 ---
 
@@ -80,7 +80,7 @@ distributed_job_scheduler/
 ├── static/
 │   ├── css/style.css   # Styling
 │   └── js/app.js       # Frontend JavaScript
-└── Screenshoots/       # Project screenshots
+└── Screenshots/        # Project screenshots
 ```
 
 ---
