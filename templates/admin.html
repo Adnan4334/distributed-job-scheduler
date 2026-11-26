@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Scheduler — Admin Panel</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="app-navbar">
+  <a href="/admin" class="brand">⚡ <span>Job Scheduler</span> <span style="font-size:.7rem;background:rgba(79,70,229,.3);color:#a5b4fc;padding:.15rem .5rem;border-radius:4px;margin-left:.5rem">ADMIN</span></a>
+  <div class="nav-actions">
+    <span style="font-size:.85rem;color:var(--text-muted)">👤 {{ username }}</span>
+    <a href="/dashboard" class="btn-ghost">User View</a>
+    <button class="btn-ghost" id="adminLogoutBtn">Logout</button>
+  </div>
+</nav>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <a href="#" class="active" onclick="switchTab('tabOverview',this)">📊 Overview</a>
+      <a href="#" onclick="switchTab('tabWorkers',this)">⚙ Workers</a>
+      <a href="#" onclick="switchTab('tabJobs',this)">📋 All Jobs</a>
+      <a href="#" onclick="switchTab('tabUsers',this)">👥 Users</a>
+      <a href="#" onclick="switchTab('tabSettings',this)">⚙ Settings</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div id="adminTabBar" class="tab-bar" style="display:none"></div>
+
+    <!-- Overview -->
+    <div class="tab-pane active" id="tabOverview">
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-icon total">📦</div>
+          <div class="stat-info"><div class="value" id="aStatTotal">—</div><div class="label">Total Jobs</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon pending">⏳</div>
+          <div class="stat-info"><div class="value" id="aStatPending">—</div><div class="label">Pending</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon running">▶</div>
+          <div class="stat-info"><div class="value" id="aStatRunning">—</div><div class="label">Running</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon done">✅</div>
+          <div class="stat-info"><div class="value" id="aStatCompleted">—</div><div class="label">Completed</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon failed">❌</div>
+          <div class="stat-info"><div class="value" id="aStatFailed">—</div><div class="label">Failed</div></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">⚙ Live Worker Status</span>
+        <span style="font-size:.75rem;color:var(--text-muted)">Auto-refreshes every 5s</span>
+      </div>
+      <div class="worker-grid" id="workerGrid">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <!-- Workers Tab -->
+    <div class="tab-pane" id="tabWorkers">
+      <div class="section-header"><span class="section-title">⚙ Registered Workers</span></div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Host</th><th>Cap</th><th>Active</th><th>Status</th><th>CPU/RAM</th><th>Last Heartbeat</th><th>Action</th></tr>
+          </thead>
+          <tbody id="adminWorkersBody">
+            <tr><td colspan="9" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Jobs Tab -->
+    <div class="tab-pane" id="tabJobs">
+      <div class="section-header"><span class="section-title">📋 All Jobs</span></div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <input class="search-input" id="adminJobSearch" placeholder="🔍 Search jobs...">
+          <select class="filter-select" id="adminJobFilter">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Running">Running</option>
+            <option value="Completed">Completed</option>
+            <option value="Failed">Failed</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Owner</th><th>Priority</th><th>Status</th><th>Worker</th><th>Created</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="adminJobsBody">
+            <tr><td colspan="8" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users Tab -->
+    <div class="tab-pane" id="tabUsers">
+      <div class="section-header"><span class="section-title">👥 User Management</span></div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Username</th><th>Role</th><th>Registered</th><th>Action</th></tr>
+          </thead>
+          <tbody id="adminUsersBody">
+            <tr><td colspan="5" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-pane" id="tabSettings">
+      <div class="section-header"><span class="section-title">⚙ Scheduling Settings</span></div>
+      <div class="table-card" style="padding:1.5rem;max-width:480px">
+        <div id="settingsAlert"></div>
+        <form id="settingsForm">
+          <div class="form-group">
+            <label class="form-label">Scheduling Policy</label>
+            <select id="policySelect" class="form-control-custom">
+              <option value="priority_least_loaded">Priority + Least-Loaded Worker (Default)</option>
+              <option value="fcfs">First-Come, First-Served (FCFS)</option>
+            </select>
+            <p style="font-size:.78rem;color:var(--text-muted);margin-top:.5rem">
+              <strong>Priority + Least-Loaded:</strong> Executes High priority jobs first, routes to worker with lowest active job count and CPU usage.<br><br>
+              <strong>FCFS:</strong> Jobs are dispatched strictly in submission order regardless of priority.
+            </p>
+          </div>
+          <button type="submit" class="btn-primary-custom">💾 Save Settings</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Admin Job Modal -->
+<div class="modal-overlay" id="adminJobModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="adminModalTitle">Job Details</span>
+      <button class="btn-icon" id="closeAdminModal" style="font-size:1.2rem">✕</button>
+    </div>
+    <div id="adminModalBody"></div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabId, link) {
+    event.preventDefault();
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+    link.classList.add('active');
+    // Trigger data load for the tab
+    if (tabId === 'tabWorkers')  { if(typeof loadAdminWorkers  !== 'undefined') loadAdminWorkers(); }
+    if (tabId === 'tabJobs')     { if(typeof loadAdminJobs     !== 'undefined') loadAdminJobs(); }
+    if (tabId === 'tabUsers')    { if(typeof loadAdminUsers    !== 'undefined') loadAdminUsers(); }
+    if (tabId === 'tabSettings') { if(typeof loadSettings      !== 'undefined') loadSettings(); }
+  }
+</script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
