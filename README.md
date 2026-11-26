@@ -5,16 +5,6 @@ Designed and developed by **Shaikh Adnan Iqbal**.
 
 ---
 
-## 👨‍💻 Author
-
-| Field | Details |
-|-------|---------|
-| **Name** | Shaikh Adnan Iqbal |
-| **GitHub** | [@Adnan4334](https://github.com/Adnan4334) |
-| **Project** | Distributed Job Scheduler |
-
----
-
 ## 📌 Overview
 
 This project implements a distributed job scheduling system where:
@@ -138,7 +128,6 @@ mysql -u root -p < schema.sql
 
 ### 4. Configure environment (optional)
 ```bash
-# Override defaults via environment variables
 set DB_HOST=127.0.0.1
 set DB_USER=scheduler
 set DB_PASSWORD=scheduler123
