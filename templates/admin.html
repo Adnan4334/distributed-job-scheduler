@@ -1,175 +1,264 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Job Scheduler — Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Job Scheduler — Admin panel</title>
+  <meta name="description" content="Admin panel for the distributed job scheduler. Manage jobs, workers, users and scheduling policy.">
   <link rel="stylesheet" href="/static/css/style.css">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 </head>
 <body>
 
-<!-- Navbar -->
-<nav class="app-navbar">
-  <a href="/admin" class="brand">⚡ <span>Job Scheduler</span> <span style="font-size:.7rem;background:rgba(79,70,229,.3);color:#a5b4fc;padding:.15rem .5rem;border-radius:4px;margin-left:.5rem">ADMIN</span></a>
-  <div class="nav-actions">
-    <span style="font-size:.85rem;color:var(--text-muted)">👤 {{ username }}</span>
-    <a href="/dashboard" class="btn-ghost">User View</a>
-    <button class="btn-ghost" id="adminLogoutBtn">Logout</button>
-  </div>
-</nav>
+<a class="skip-link" href="#top" style="position:absolute;left:-9999px;top:4px;z-index:9999;background:var(--p-action);color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;text-decoration:none">Skip to content</a>
+<style>.skip-link:focus{left:4px}</style>
 
-<div class="app-layout">
+<!-- Nav -->
+<header class="app-nav" role="banner">
+  <a href="/admin" class="nav__logo" aria-label="Job Scheduler admin home">
+    <span class="nav__logo-mark" aria-hidden="true">⚡</span>
+    Job Scheduler
+    <span class="admin-badge">ADMIN</span>
+  </a>
+
+  <div class="nav__actions">
+    <span class="nav__user">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      {{ username }}
+    </span>
+    <a href="/dashboard" class="btn btn--secondary btn--sm">User view</a>
+    <button class="btn btn--secondary btn--sm" id="adminLogoutBtn">Sign out</button>
+  </div>
+</header>
+
+<div class="app-shell">
+
   <!-- Sidebar -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+    <div class="sidebar-toggle">
+      <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Collapse sidebar" aria-expanded="true">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
     <nav class="sidebar-nav">
-      <a href="#" class="active" onclick="switchTab('tabOverview',this)">📊 Overview</a>
-      <a href="#" onclick="switchTab('tabWorkers',this)">⚙ Workers</a>
-      <a href="#" onclick="switchTab('tabJobs',this)">📋 All Jobs</a>
-      <a href="#" onclick="switchTab('tabUsers',this)">👥 Users</a>
-      <a href="#" onclick="switchTab('tabSettings',this)">⚙ Settings</a>
+      <a href="#" class="active" data-tab-trigger="tabOverview" data-label="Overview" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="#" data-tab-trigger="tabWorkers" data-label="Workers">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.5" y="4.5" width="15" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 9v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Workers</span>
+      </a>
+      <a href="#" data-tab-trigger="tabJobs" data-label="All jobs">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h8M5 9h8M5 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>All jobs</span>
+      </a>
+      <a href="#" data-tab-trigger="tabUsers" data-label="Users">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="7" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M1 16c0-3.314 2.686-5 6-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 11v6M10 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Users</span>
+      </a>
+      <a href="#" data-tab-trigger="tabSettings" data-label="Settings">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.42 1.42M13.36 13.36l1.42 1.42M3.22 14.78l1.42-1.42M13.36 4.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Settings</span>
+      </a>
     </nav>
   </aside>
 
-  <main class="main-content">
-    <div id="adminTabBar" class="tab-bar" style="display:none"></div>
+  <main class="main-content" id="top">
 
     <!-- Overview -->
     <div class="tab-pane active" id="tabOverview">
-      <div class="stat-cards">
-        <div class="stat-card">
-          <div class="stat-icon total">📦</div>
-          <div class="stat-info"><div class="value" id="aStatTotal">—</div><div class="label">Total Jobs</div></div>
+      <div class="page-header">
+        <h2>Overview</h2>
+        <p class="t-small">Live stats · refreshes every 5 s</p>
+      </div>
+
+      <div class="stat-grid" role="list" aria-label="Job statistics">
+        <div class="stat-card c-total" role="listitem">
+          <div class="stat-card__label">total jobs</div>
+          <div class="stat-card__value" id="aStatTotal">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon pending">⏳</div>
-          <div class="stat-info"><div class="value" id="aStatPending">—</div><div class="label">Pending</div></div>
+        <div class="stat-card c-pending" role="listitem">
+          <div class="stat-card__label">pending</div>
+          <div class="stat-card__value" id="aStatPending">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon running">▶</div>
-          <div class="stat-info"><div class="value" id="aStatRunning">—</div><div class="label">Running</div></div>
+        <div class="stat-card c-running" role="listitem">
+          <div class="stat-card__label">running</div>
+          <div class="stat-card__value" id="aStatRunning">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon done">✅</div>
-          <div class="stat-info"><div class="value" id="aStatCompleted">—</div><div class="label">Completed</div></div>
+        <div class="stat-card c-done" role="listitem">
+          <div class="stat-card__label">completed</div>
+          <div class="stat-card__value" id="aStatCompleted">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon failed">❌</div>
-          <div class="stat-info"><div class="value" id="aStatFailed">—</div><div class="label">Failed</div></div>
+        <div class="stat-card c-failed" role="listitem">
+          <div class="stat-card__label">failed</div>
+          <div class="stat-card__value" id="aStatFailed">—</div>
         </div>
       </div>
 
-      <div class="section-header">
-        <span class="section-title">⚙ Live Worker Status</span>
-        <span style="font-size:.75rem;color:var(--text-muted)">Auto-refreshes every 5s</span>
+      <div class="section-head">
+        <h3>Live worker status</h3>
       </div>
-      <div class="worker-grid" id="workerGrid">
-        <div class="spinner"></div>
+      <div class="worker-grid" id="workerGrid" aria-live="polite" aria-label="Worker nodes">
+        <div class="spinner" aria-label="Loading workers"></div>
       </div>
     </div>
 
-    <!-- Workers Tab -->
+    <!-- Workers -->
     <div class="tab-pane" id="tabWorkers">
-      <div class="section-header"><span class="section-title">⚙ Registered Workers</span></div>
-      <div class="table-card">
-        <table>
+      <div class="page-header"><h2>Workers</h2></div>
+      <div class="table-wrap">
+        <table aria-label="Registered workers">
           <thead>
-            <tr><th>ID</th><th>Name</th><th>Host</th><th>Cap</th><th>Active</th><th>Status</th><th>CPU/RAM</th><th>Last Heartbeat</th><th>Action</th></tr>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Host</th>
+              <th scope="col">Capacity</th>
+              <th scope="col">Active</th>
+              <th scope="col">Status</th>
+              <th scope="col">CPU / RAM</th>
+              <th scope="col">Last heartbeat</th>
+              <th scope="col">Action</th>
+            </tr>
           </thead>
           <tbody id="adminWorkersBody">
-            <tr><td colspan="9" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+            <tr><td colspan="9" style="text-align:center;padding:32px"><div class="spinner" aria-label="Loading"></div></td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Jobs Tab -->
+    <!-- All jobs -->
     <div class="tab-pane" id="tabJobs">
-      <div class="section-header"><span class="section-title">📋 All Jobs</span></div>
-      <div class="table-card">
+      <div class="page-header"><h2>All jobs</h2></div>
+      <div class="table-wrap">
         <div class="table-toolbar">
-          <input class="search-input" id="adminJobSearch" placeholder="🔍 Search jobs...">
-          <select class="filter-select" id="adminJobFilter">
-            <option value="">All Statuses</option>
+          <input class="input-search" id="adminJobSearch" type="search" placeholder="Search jobs…" aria-label="Search jobs">
+          <select class="input-select" id="adminJobFilter" aria-label="Filter by status">
+            <option value="">All statuses</option>
             <option value="Pending">Pending</option>
             <option value="Running">Running</option>
             <option value="Completed">Completed</option>
             <option value="Failed">Failed</option>
           </select>
         </div>
-        <table>
+        <table aria-label="All jobs">
           <thead>
-            <tr><th>ID</th><th>Name</th><th>Owner</th><th>Priority</th><th>Status</th><th>Worker</th><th>Created</th><th>Actions</th></tr>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Status</th>
+              <th scope="col">Worker</th>
+              <th scope="col">Created</th>
+              <th scope="col">Actions</th>
+            </tr>
           </thead>
           <tbody id="adminJobsBody">
-            <tr><td colspan="8" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+            <tr><td colspan="8" style="text-align:center;padding:32px"><div class="spinner" aria-label="Loading"></div></td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Users Tab -->
+    <!-- Users -->
     <div class="tab-pane" id="tabUsers">
-      <div class="section-header"><span class="section-title">👥 User Management</span></div>
-      <div class="table-card">
-        <table>
+      <div class="page-header"><h2>Users</h2></div>
+      <div class="table-wrap">
+        <table aria-label="User accounts">
           <thead>
-            <tr><th>ID</th><th>Username</th><th>Role</th><th>Registered</th><th>Action</th></tr>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Username</th>
+              <th scope="col">Role</th>
+              <th scope="col">Registered</th>
+              <th scope="col">Action</th>
+            </tr>
           </thead>
           <tbody id="adminUsersBody">
-            <tr><td colspan="5" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+            <tr><td colspan="5" style="text-align:center;padding:32px"><div class="spinner" aria-label="Loading"></div></td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Settings Tab -->
+    <!-- Settings -->
     <div class="tab-pane" id="tabSettings">
-      <div class="section-header"><span class="section-title">⚙ Scheduling Settings</span></div>
-      <div class="table-card" style="padding:1.5rem;max-width:480px">
-        <div id="settingsAlert"></div>
-        <form id="settingsForm">
+      <div class="page-header"><h2>Settings</h2></div>
+      <div class="card" style="max-width:480px">
+        <div id="settingsAlert" role="alert" aria-live="polite"></div>
+        <form id="settingsForm" novalidate>
           <div class="form-group">
-            <label class="form-label">Scheduling Policy</label>
-            <select id="policySelect" class="form-control-custom">
-              <option value="priority_least_loaded">Priority + Least-Loaded Worker (Default)</option>
-              <option value="fcfs">First-Come, First-Served (FCFS)</option>
+            <label class="form-label" for="policySelect">Scheduling policy</label>
+            <select id="policySelect" class="form-control">
+              <option value="priority_least_loaded">Priority + least-loaded worker (default)</option>
+              <option value="fcfs">First-come, first-served (FCFS)</option>
             </select>
-            <p style="font-size:.78rem;color:var(--text-muted);margin-top:.5rem">
-              <strong>Priority + Least-Loaded:</strong> Executes High priority jobs first, routes to worker with lowest active job count and CPU usage.<br><br>
-              <strong>FCFS:</strong> Jobs are dispatched strictly in submission order regardless of priority.
+            <p class="t-small" style="margin-top:10px;line-height:1.6">
+              <strong style="color:var(--p-ink)">Priority + least-loaded</strong> — high priority jobs run first, routed to the worker with the lowest active job count and CPU usage.<br><br>
+              <strong style="color:var(--p-ink)">FCFS</strong> — jobs dispatched strictly in submission order regardless of priority.
             </p>
           </div>
-          <button type="submit" class="btn-primary-custom">💾 Save Settings</button>
+          <button type="submit" class="btn btn--primary">Save settings</button>
         </form>
       </div>
     </div>
+
   </main>
 </div>
 
-<!-- Admin Job Modal -->
-<div class="modal-overlay" id="adminJobModal">
+<!-- Admin job modal -->
+<div class="modal-overlay" id="adminJobModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
   <div class="modal-box">
     <div class="modal-header">
-      <span class="modal-title" id="adminModalTitle">Job Details</span>
-      <button class="btn-icon" id="closeAdminModal" style="font-size:1.2rem">✕</button>
+      <span class="modal-title" id="adminModalTitle">Job details</span>
+      <button class="btn btn--secondary btn--sm" id="closeAdminModal" aria-label="Close job details">Close</button>
     </div>
     <div id="adminModalBody"></div>
   </div>
 </div>
 
 <script>
-  function switchTab(tabId, link) {
-    event.preventDefault();
+  // Sidebar collapse
+  const sidebar = document.getElementById('sidebar');
+  const toggleBtn = document.getElementById('sidebarToggle');
+  const STORAGE_KEY = 'sidebar-collapsed';
+
+  if (localStorage.getItem(STORAGE_KEY) === '1') {
+    sidebar.classList.add('collapsed');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.setAttribute('aria-label', 'Expand sidebar');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const isCollapsed = sidebar.classList.toggle('collapsed');
+    toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+    toggleBtn.setAttribute('aria-label', isCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    localStorage.setItem(STORAGE_KEY, isCollapsed ? '1' : '0');
+  });
+
+  function switchTab(tabId) {
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
-    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
-    link.classList.add('active');
-    // Trigger data load for the tab
-    if (tabId === 'tabWorkers')  { if(typeof loadAdminWorkers  !== 'undefined') loadAdminWorkers(); }
-    if (tabId === 'tabJobs')     { if(typeof loadAdminJobs     !== 'undefined') loadAdminJobs(); }
-    if (tabId === 'tabUsers')    { if(typeof loadAdminUsers    !== 'undefined') loadAdminUsers(); }
-    if (tabId === 'tabSettings') { if(typeof loadSettings      !== 'undefined') loadSettings(); }
+    document.querySelectorAll('[data-tab-trigger]').forEach(a => {
+      const isActive = a.dataset.tabTrigger === tabId;
+      a.classList.toggle('active', isActive);
+      if (a.tagName === 'A') a.setAttribute('aria-current', isActive ? 'page' : 'false');
+    });
+    if (tabId === 'tabWorkers'  && typeof loadAdminWorkers !== 'undefined') loadAdminWorkers();
+    if (tabId === 'tabJobs'     && typeof loadAdminJobs    !== 'undefined') loadAdminJobs();
+    if (tabId === 'tabUsers'    && typeof loadAdminUsers   !== 'undefined') loadAdminUsers();
+    if (tabId === 'tabSettings' && typeof loadSettings     !== 'undefined') loadSettings();
   }
+
+  document.querySelectorAll('[data-tab-trigger]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      switchTab(el.dataset.tabTrigger);
+    });
+  });
 </script>
 <script src="/static/js/app.js"></script>
 </body>

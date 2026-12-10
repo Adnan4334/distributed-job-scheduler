@@ -27,7 +27,7 @@ const priorityBadge = p =>
 function showAlert(id, msg, type = 'error') {
   const el = document.getElementById(id);
   if (!el) return;
-  el.innerHTML = `<div class="alert-custom alert-${type}">${msg}</div>`;
+  el.innerHTML = `<div class="alert alert--${type}">${msg}</div>`;
   setTimeout(() => { el.innerHTML = ''; }, 4000);
 }
 
@@ -121,18 +121,25 @@ function debounce(fn, ms) {
       const ram = Math.min(w.ram_usage, 100).toFixed(0);
       return `
         <div class="worker-card">
-          <div class="worker-card-header">
-            <span class="worker-name">⚙ ${w.name}</span>
-            <span class="status-badge ${w.status === 'online' ? 'badge-online' : 'badge-offline'}">
-              <span class="pulse-dot ${w.status}"></span>${w.status}
+          <div class="worker-card__head">
+            <span class="worker-card__name">${w.name}</span>
+            <span class="badge ${w.status === 'online' ? 'badge--online' : 'badge--offline'}">
+              <span class="badge-dot"></span>${w.status}
             </span>
           </div>
-          <div class="worker-meta">Host: ${w.host} &nbsp;|&nbsp; Jobs: ${w.active_jobs}/${w.capacity}</div>
-          <div class="progress-label"><span>CPU</span><span>${cpu}%</span></div>
-          <div class="progress-bar-wrap"><div class="progress-bar-fill bar-cpu" style="width:${cpu}%"></div></div>
-          <div class="progress-label"><span>RAM</span><span>${ram}%</span></div>
-          <div class="progress-bar-wrap"><div class="progress-bar-fill bar-ram" style="width:${ram}%"></div></div>
-          <div class="worker-meta" style="margin-top:.5rem">Last seen: ${fmt(w.last_heartbeat)}</div>
+          <div class="worker-card__meta">
+            <span>Host: ${w.host}</span>
+            <span>Jobs: ${w.active_jobs} / ${w.capacity}</span>
+          </div>
+          <div class="progress-row">
+            <div class="progress-row__label"><span>CPU</span><span>${cpu}%</span></div>
+            <div class="progress-track"><div class="progress-fill progress-fill--cpu" style="width:${cpu}%"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-row__label"><span>RAM</span><span>${ram}%</span></div>
+            <div class="progress-track"><div class="progress-fill progress-fill--ram" style="width:${ram}%"></div></div>
+          </div>
+          <div class="t-small" style="margin-top:8px">Last seen: ${fmt(w.last_heartbeat)}</div>
         </div>`;
     }).join('');
   }
@@ -155,7 +162,7 @@ function debounce(fn, ms) {
         <td>${statusBadge(j.status)}</td>
         <td>${j.worker_name || '—'}</td>
         <td>${fmt(j.created_at)}</td>
-        <td><button class="btn-icon" title="View logs" onclick="openJobModal(${j.id})">🔍</button></td>
+        <td><button class="btn btn--secondary btn--sm" onclick="openJobModal(${j.id})">View</button></td>
       </tr>`).join('');
   }
 
@@ -186,9 +193,9 @@ function debounce(fn, ms) {
         <td>${j.worker_name || '—'}</td>
         <td>${fmt(j.created_at)}</td>
         <td>
-          <button class="btn-icon" title="View logs" onclick="openJobModal(${j.id})">🔍</button>
+          <button class="btn btn--secondary btn--sm" onclick="openJobModal(${j.id})">View</button>
           ${['Pending','Running'].includes(j.status)
-            ? `<button class="btn-icon" title="Cancel" onclick="cancelJob(${j.id})">✖</button>`
+            ? `<button class="btn btn--danger btn--sm" onclick="cancelJob(${j.id})">Cancel</button>`
             : ''}
         </td>
       </tr>`).join('');
@@ -198,19 +205,17 @@ function debounce(fn, ms) {
     const { job: j } = await API.get(`/api/jobs/${id}`);
     document.getElementById('modalJobTitle').textContent = `Job #${j.id}: ${j.name}`;
     document.getElementById('modalJobBody').innerHTML = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem">
-        <div><span class="form-label">Status</span>${statusBadge(j.status)}</div>
-        <div><span class="form-label">Priority</span>${priorityBadge(j.priority)}</div>
-        <div><span class="form-label">Task Type</span>${j.task_type}</div>
-        <div><span class="form-label">Worker</span>${j.worker_name || '—'}</div>
-        <div><span class="form-label">Submitted</span>${fmt(j.created_at)}</div>
-        <div><span class="form-label">Completed</span>${fmt(j.completed_at)}</div>
-        <div><span class="form-label">Retries</span>${j.retry_count}/${j.max_retries}</div>
-        <div><span class="form-label">Owner</span>${j.owner}</div>
-      </div>
-      ${j.description ? `<div class="form-group"><span class="form-label">Description</span><p style="font-size:.875rem">${j.description}</p></div>` : ''}
-      ${j.payload ? `<div class="form-group"><span class="form-label">Payload</span><div class="log-output" style="color:#93c5fd">${j.payload}</div></div>` : ''}
-      <div class="form-group"><span class="form-label">Output Log</span>
+      <div class="detail-row"><span class="detail-row__label">Status</span>${statusBadge(j.status)}</div>
+      <div class="detail-row"><span class="detail-row__label">Priority</span>${priorityBadge(j.priority)}</div>
+      <div class="detail-row"><span class="detail-row__label">Task type</span><span>${j.task_type}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Worker</span><span>${j.worker_name || '—'}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Submitted</span><span>${fmt(j.created_at)}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Completed</span><span>${fmt(j.completed_at)}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Retries</span><span>${j.retry_count}/${j.max_retries}</span></div>
+      <div class="detail-row" style="margin-bottom:16px"><span class="detail-row__label">Owner</span><span>${j.owner}</span></div>
+      ${j.description ? `<div class="form-group"><label class="form-label">Description</label><p style="font-size:14px">${j.description}</p></div>` : ''}
+      ${j.payload ? `<div class="form-group"><label class="form-label">Payload</label><div class="log-output" style="color:#93c5fd">${j.payload}</div></div>` : ''}
+      <div class="form-group"><label class="form-label">Output log</label>
         <div class="log-output">${j.output_log || '(no output yet)'}</div>
       </div>`;
     document.getElementById('jobModal').classList.add('open');
@@ -291,17 +296,6 @@ function debounce(fn, ms) {
     window.location.href = '/login';
   });
 
-  // Sidebar tab switching
-  document.querySelectorAll('[data-tab-trigger]').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.getElementById(link.dataset.tabTrigger).classList.add('active');
-      document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
-      link.classList.add('active');
-    });
-  });
-
   function refresh() { loadStats(); loadWorkers(); loadRecentJobs(); loadJobs(); loadNotifications(); }
   refresh();
   setInterval(refresh, 5000);
@@ -311,7 +305,7 @@ function debounce(fn, ms) {
    ADMIN PAGE  — functions exposed globally for inline onclick
    ============================================================ */
 (function initAdmin() {
-  if (!document.getElementById('adminTabBar')) return;
+  if (!document.getElementById('aStatTotal')) return;
 
   // Expose loaders globally so switchTab() in admin.html can call them
   window.loadAdminWorkers = async function() {
@@ -326,11 +320,11 @@ function debounce(fn, ms) {
         <td>${w.capacity}</td>
         <td>${w.active_jobs}</td>
         <td>${w.status === 'online'
-          ? '<span class="status-badge badge-online"><span class="pulse-dot online"></span>online</span>'
-          : '<span class="status-badge badge-offline"><span class="pulse-dot offline"></span>offline</span>'}</td>
+          ? '<span class="badge badge--online"><span class="badge-dot"></span>online</span>'
+          : '<span class="badge badge--offline"><span class="badge-dot"></span>offline</span>'}</td>
         <td>${w.cpu_usage.toFixed(1)}% / ${w.ram_usage.toFixed(1)}%</td>
         <td>${fmt(w.last_heartbeat)}</td>
-        <td><button class="btn-danger-sm" onclick="deleteWorker(${w.id})">Remove</button></td>
+        <td><button class="btn btn--danger btn--sm" onclick="deleteWorker(${w.id})">Remove</button></td>
       </tr>`).join('')
       || '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:1.5rem">No workers registered.</td></tr>';
   };
@@ -347,9 +341,9 @@ function debounce(fn, ms) {
       <tr>
         <td>${u.id}</td>
         <td>${u.username}</td>
-        <td><span class="status-badge ${u.role === 'admin' ? 'status-Running' : 'status-Completed'}">${u.role}</span></td>
+        <td><span class="badge ${u.role === 'admin' ? 'badge--running' : 'badge--done'}">${u.role}</span></td>
         <td>${fmt(u.created_at)}</td>
-        <td><button class="btn-danger-sm" onclick="deleteUser(${u.id})">Delete</button></td>
+        <td><button class="btn btn--danger btn--sm" onclick="deleteUser(${u.id})">Delete</button></td>
       </tr>`).join('');
   };
 
@@ -376,8 +370,8 @@ function debounce(fn, ms) {
         <td>${j.worker_name || '—'}</td>
         <td>${fmt(j.created_at)}</td>
         <td>
-          <button class="btn-icon" onclick="openAdminJobModal(${j.id})">🔍</button>
-          <button class="btn-danger-sm" onclick="adminDeleteJob(${j.id})">Del</button>
+          <button class="btn btn--secondary btn--sm" onclick="openAdminJobModal(${j.id})">View</button>
+          <button class="btn btn--danger btn--sm" onclick="adminDeleteJob(${j.id})">Delete</button>
         </td>
       </tr>`).join('')
       || '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:1.5rem">No jobs.</td></tr>';
@@ -387,18 +381,16 @@ function debounce(fn, ms) {
     const { job: j } = await API.get(`/api/jobs/${id}`);
     document.getElementById('adminModalTitle').textContent = `Job #${j.id}: ${j.name}`;
     document.getElementById('adminModalBody').innerHTML = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem">
-        <div><span class="form-label">Status</span>${statusBadge(j.status)}</div>
-        <div><span class="form-label">Priority</span>${priorityBadge(j.priority)}</div>
-        <div><span class="form-label">Task Type</span>${j.task_type}</div>
-        <div><span class="form-label">Worker</span>${j.worker_name || '—'}</div>
-        <div><span class="form-label">Owner</span>${j.owner}</div>
-        <div><span class="form-label">Retries</span>${j.retry_count}/${j.max_retries}</div>
-        <div><span class="form-label">Created</span>${fmt(j.created_at)}</div>
-        <div><span class="form-label">Completed</span>${fmt(j.completed_at)}</div>
-      </div>
-      ${j.payload ? `<div class="form-group"><span class="form-label">Payload</span><div class="log-output" style="color:#93c5fd">${j.payload}</div></div>` : ''}
-      <div class="form-group"><span class="form-label">Output Log</span>
+      <div class="detail-row"><span class="detail-row__label">Status</span>${statusBadge(j.status)}</div>
+      <div class="detail-row"><span class="detail-row__label">Priority</span>${priorityBadge(j.priority)}</div>
+      <div class="detail-row"><span class="detail-row__label">Task type</span><span>${j.task_type}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Worker</span><span>${j.worker_name || '—'}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Owner</span><span>${j.owner}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Retries</span><span>${j.retry_count}/${j.max_retries}</span></div>
+      <div class="detail-row"><span class="detail-row__label">Created</span><span>${fmt(j.created_at)}</span></div>
+      <div class="detail-row" style="margin-bottom:16px"><span class="detail-row__label">Completed</span><span>${fmt(j.completed_at)}</span></div>
+      ${j.payload ? `<div class="form-group"><label class="form-label">Payload</label><div class="log-output" style="color:#93c5fd">${j.payload}</div></div>` : ''}
+      <div class="form-group"><label class="form-label">Output log</label>
         <div class="log-output">${j.output_log || '(no output yet)'}</div>
       </div>`;
     document.getElementById('adminJobModal').classList.add('open');
@@ -456,18 +448,25 @@ function debounce(fn, ms) {
       const ram = Math.min(w.ram_usage, 100).toFixed(0);
       return `
         <div class="worker-card">
-          <div class="worker-card-header">
-            <span class="worker-name">⚙ ${w.name}</span>
-            <span class="status-badge ${w.status === 'online' ? 'badge-online' : 'badge-offline'}">
-              <span class="pulse-dot ${w.status}"></span>${w.status}
+          <div class="worker-card__head">
+            <span class="worker-card__name">${w.name}</span>
+            <span class="badge ${w.status === 'online' ? 'badge--online' : 'badge--offline'}">
+              <span class="badge-dot"></span>${w.status}
             </span>
           </div>
-          <div class="worker-meta">Host: ${w.host} &nbsp;|&nbsp; Jobs: ${w.active_jobs}/${w.capacity}</div>
-          <div class="progress-label"><span>CPU</span><span>${cpu}%</span></div>
-          <div class="progress-bar-wrap"><div class="progress-bar-fill bar-cpu" style="width:${cpu}%"></div></div>
-          <div class="progress-label"><span>RAM</span><span>${ram}%</span></div>
-          <div class="progress-bar-wrap"><div class="progress-bar-fill bar-ram" style="width:${ram}%"></div></div>
-          <div class="worker-meta" style="margin-top:.5rem">Last seen: ${fmt(w.last_heartbeat)}</div>
+          <div class="worker-card__meta">
+            <span>Host: ${w.host}</span>
+            <span>Jobs: ${w.active_jobs} / ${w.capacity}</span>
+          </div>
+          <div class="progress-row">
+            <div class="progress-row__label"><span>CPU</span><span>${cpu}%</span></div>
+            <div class="progress-track"><div class="progress-fill progress-fill--cpu" style="width:${cpu}%"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-row__label"><span>RAM</span><span>${ram}%</span></div>
+            <div class="progress-track"><div class="progress-fill progress-fill--ram" style="width:${ram}%"></div></div>
+          </div>
+          <div class="t-small" style="margin-top:8px">Last seen: ${fmt(w.last_heartbeat)}</div>
         </div>`;
     }).join('');
   }

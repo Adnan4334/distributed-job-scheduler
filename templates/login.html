@@ -1,61 +1,225 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Job Scheduler — Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Job Scheduler — Sign in</title>
+  <meta name="description" content="Sign in to the distributed job scheduler platform to submit and monitor tasks across worker nodes.">
   <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--p-bg);
+    }
+    .login-left {
+      background: var(--p-ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 20% 80%, rgba(31,45,230,0.35) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .login-left__brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .login-left__mark {
+      width: 36px; height: 36px;
+      background: var(--p-action);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .login-left__name {
+      font-family: 'Syne', system-ui, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .login-left__body {
+      position: relative;
+      z-index: 1;
+    }
+    .login-left__body h1 {
+      font-family: 'Syne', system-ui, sans-serif;
+      font-size: clamp(32px, 3.5vw, 52px);
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin: 0 0 20px;
+    }
+    .login-left__body p {
+      font-size: 16px;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.6;
+      max-width: 340px;
+    }
+    .login-left__stats {
+      display: flex;
+      gap: 32px;
+      position: relative;
+      z-index: 1;
+    }
+    .login-stat__value {
+      font-family: 'Syne', system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .login-stat__label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+    .login-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+    }
+    .login-card__head {
+      margin-bottom: 32px;
+    }
+    .login-card__head h2 {
+      font-family: 'Syne', system-ui, sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--p-ink);
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+    }
+    .login-card__head p {
+      font-size: 14px;
+      color: var(--p-muted);
+    }
+    @media (max-width: 720px) {
+      .login-page { grid-template-columns: 1fr; }
+      .login-left { display: none; }
+      .login-right { padding: 32px 24px; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 </head>
 <body>
-<div class="login-wrapper">
-  <div class="login-card">
-    <div class="brand">
-      <div class="brand-icon">⚡</div>
-      <h1>Job Scheduler</h1>
-      <p>Distributed Task Execution Platform</p>
+
+<main class="login-page" id="top">
+
+  <!-- Left panel -->
+  <div class="login-left" aria-hidden="true">
+    <div class="login-left__brand">
+      <div class="login-left__mark">⚡</div>
+      <span class="login-left__name">Job Scheduler</span>
     </div>
-
-    <div class="tab-bar" style="margin-bottom:1.5rem">
-      <button class="tab-btn active" id="tabLogin">Sign In</button>
-      <button class="tab-btn" id="tabRegister">Register</button>
+    <div class="login-left__body">
+      <h1>Distributed task execution platform</h1>
+      <p>Submit jobs, monitor workers and track results across your cluster in real time.</p>
     </div>
-
-    <!-- Login Form -->
-    <form id="loginForm">
-      <div id="loginAlert"></div>
-      <div class="form-group">
-        <label class="form-label">Username</label>
-        <input id="loginUser" class="form-control-custom" type="text" placeholder="Enter username" required autocomplete="username">
+    <div class="login-left__stats">
+      <div>
+        <div class="login-stat__value">4</div>
+        <div class="login-stat__label">task types</div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <input id="loginPass" class="form-control-custom" type="password" placeholder="Enter password" required autocomplete="current-password">
+      <div>
+        <div class="login-stat__value">2</div>
+        <div class="login-stat__label">scheduling policies</div>
       </div>
-      <button type="submit" class="btn-primary-custom" style="width:100%;padding:.65rem;font-size:.95rem;margin-top:.5rem">
-        Sign In
-      </button>
-      <p style="text-align:center;margin-top:1rem;font-size:.8rem;color:var(--text-muted)">
-        Default: <strong>admin</strong> / admin123 &nbsp;|&nbsp; <strong>testuser</strong> / user123
-      </p>
-    </form>
-
-    <!-- Register Form -->
-    <form id="registerForm" style="display:none">
-      <div id="regAlert"></div>
-      <div class="form-group">
-        <label class="form-label">Username</label>
-        <input id="regUser" class="form-control-custom" type="text" placeholder="Choose a username" required autocomplete="username">
+      <div>
+        <div class="login-stat__value">∞</div>
+        <div class="login-stat__label">worker nodes</div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <input id="regPass" class="form-control-custom" type="password" placeholder="Choose a password" required autocomplete="new-password">
-      </div>
-      <button type="submit" class="btn-primary-custom" style="width:100%;padding:.65rem;font-size:.95rem;margin-top:.5rem">
-        Create Account
-      </button>
-    </form>
+    </div>
   </div>
-</div>
+
+  <!-- Right panel -->
+  <div class="login-right">
+    <div class="login-card" data-enter>
+
+      <div class="login-card__head">
+        <h2>Sign in to your account</h2>
+        <p>No account? Register below.</p>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Sign in or register">
+        <button class="tab-btn active" id="tabLogin" role="tab" aria-selected="true" aria-controls="paneLogin">Sign in</button>
+        <button class="tab-btn" id="tabRegister" role="tab" aria-selected="false" aria-controls="paneRegister">Register</button>
+      </div>
+
+      <!-- Sign in -->
+      <div class="tab-pane active" id="paneLogin" role="tabpanel" aria-labelledby="tabLogin">
+        <div id="loginAlert" role="alert" aria-live="polite"></div>
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginUser">Username</label>
+            <input id="loginUser" class="form-control" type="text" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPass">Password</label>
+            <input id="loginPass" class="form-control" type="password" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full" style="margin-top:8px">Sign in</button>
+        </form>
+        <p class="t-small" style="text-align:center;margin-top:20px">
+          Default: <strong style="color:var(--p-ink)">admin</strong> / admin123 &nbsp;·&nbsp; <strong style="color:var(--p-ink)">testuser</strong> / user123
+        </p>
+      </div>
+
+      <!-- Register -->
+      <div class="tab-pane" id="paneRegister" role="tabpanel" aria-labelledby="tabRegister">
+        <div id="regAlert" role="alert" aria-live="polite"></div>
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regUser">Username</label>
+            <input id="regUser" class="form-control" type="text" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPass">Password</label>
+            <input id="regPass" class="form-control" type="password" autocomplete="new-password" required>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full" style="margin-top:8px">Create account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const tabs = document.querySelectorAll('.tab-btn');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected','true');
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(btn.getAttribute('aria-controls')).classList.add('active');
+    });
+  });
+</script>
 <script src="/static/js/app.js"></script>
 </body>
 </html>

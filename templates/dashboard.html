@@ -1,220 +1,283 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Job Scheduler — Dashboard</title>
+  <meta name="description" content="Monitor jobs, workers and submit new tasks on the distributed job scheduler platform.">
   <link rel="stylesheet" href="/static/css/style.css">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 </head>
 <body>
 
-<!-- Navbar -->
-<nav class="app-navbar">
-  <a href="/dashboard" class="brand">⚡ <span>Job Scheduler</span></a>
-  <div class="nav-actions">
-    <span style="font-size:.85rem;color:var(--text-muted)">👤 {{ username }}</span>
+<!-- Skip link -->
+<a class="skip-link" href="#top" style="position:absolute;left:-9999px;top:4px;z-index:9999;background:var(--p-action);color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;text-decoration:none">Skip to content</a>
+<style>.skip-link:focus{left:4px}</style>
+
+<!-- Nav -->
+<header class="app-nav" role="banner">
+  <a href="/dashboard" class="nav__logo" aria-label="Job Scheduler home">
+    <span class="nav__logo-mark" aria-hidden="true">⚡</span>
+    Job Scheduler
+  </a>
+
+  <div class="nav__actions">
+    <span class="nav__user">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      {{ username }}
+    </span>
+
     {% if role == 'admin' %}
-    <a href="/admin" class="btn-ghost">Admin Panel</a>
+    <a href="/admin" class="btn btn--secondary btn--sm">Admin panel</a>
     {% endif %}
-    <!-- Notification Bell -->
-    <div class="notif-wrap" style="position:relative">
-      <button class="notif-btn" id="notifBtn" title="Notifications">
-        🔔
-        <span class="notif-badge" id="notifBadge">0</span>
+
+    <!-- Notifications -->
+    <div class="notif-wrap">
+      <button class="notif-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1a5 5 0 0 1 5 5v2.5l1 2H2l1-2V6a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="notif-badge" id="notifBadge" aria-label="unread notifications">0</span>
       </button>
-      <div class="notif-dropdown" id="notifDropdown">
+      <div class="notif-dropdown" id="notifDropdown" role="region" aria-label="Notifications">
         <div class="notif-header">
           Notifications
-          <span style="font-size:.75rem;color:var(--text-muted)">auto-marks read on open</span>
+          <span class="t-small">marks read on open</span>
         </div>
         <div id="notifList"></div>
       </div>
     </div>
-    <button class="btn-ghost" id="logoutBtn">Logout</button>
-  </div>
-</nav>
 
-<div class="app-layout">
+    <button class="btn btn--secondary btn--sm" id="logoutBtn">Sign out</button>
+  </div>
+</header>
+
+<!-- Shell -->
+<div class="app-shell">
+
   <!-- Sidebar -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation">
+    <div class="sidebar-toggle">
+      <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Collapse sidebar" aria-expanded="true">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
     <nav class="sidebar-nav">
-      <a href="#" class="active" data-tab-trigger="tabOverview">📊 Overview</a>
-      <a href="#" data-tab-trigger="tabSubmit">➕ Submit Job</a>
-      <a href="#" data-tab-trigger="tabJobs">📋 My Jobs</a>
+      <a href="#" class="active" data-tab-trigger="tabOverview" data-label="Overview" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>Overview</span>
+      </a>
+      <a href="#" data-tab-trigger="tabSubmit" data-label="Submit job">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 6v6M6 9h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Submit job</span>
+      </a>
+      <a href="#" data-tab-trigger="tabJobs" data-label="Job history">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h8M5 9h8M5 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Job history</span>
+      </a>
     </nav>
   </aside>
 
   <!-- Main -->
-  <main class="main-content">
-    <!-- Tab bar (hidden, driven by sidebar) -->
-    <div class="tab-bar" style="display:none">
-      <button class="tab-btn active" data-tab="tabOverview">Overview</button>
-      <button class="tab-btn" data-tab="tabSubmit">Submit</button>
-      <button class="tab-btn" data-tab="tabJobs">Jobs</button>
-    </div>
+  <main class="main-content" id="top">
 
-    <!-- Overview Tab -->
+    <!-- Overview -->
     <div class="tab-pane active" id="tabOverview">
-      <!-- Stat Cards -->
-      <div class="stat-cards">
-        <div class="stat-card">
-          <div class="stat-icon total">📦</div>
-          <div class="stat-info"><div class="value" id="statTotal">—</div><div class="label">Total Jobs</div></div>
+      <div class="page-header">
+        <h2>Overview</h2>
+        <p class="t-small">Live stats · refreshes every 5 s</p>
+      </div>
+
+      <div class="stat-grid" role="list" aria-label="Job statistics">
+        <div class="stat-card c-total" role="listitem">
+          <div class="stat-card__label">total jobs</div>
+          <div class="stat-card__value" id="statTotal">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon pending">⏳</div>
-          <div class="stat-info"><div class="value" id="statPending">—</div><div class="label">Pending</div></div>
+        <div class="stat-card c-pending" role="listitem">
+          <div class="stat-card__label">pending</div>
+          <div class="stat-card__value" id="statPending">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon running">▶</div>
-          <div class="stat-info"><div class="value" id="statRunning">—</div><div class="label">Running</div></div>
+        <div class="stat-card c-running" role="listitem">
+          <div class="stat-card__label">running</div>
+          <div class="stat-card__value" id="statRunning">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon done">✅</div>
-          <div class="stat-info"><div class="value" id="statCompleted">—</div><div class="label">Completed</div></div>
+        <div class="stat-card c-done" role="listitem">
+          <div class="stat-card__label">completed</div>
+          <div class="stat-card__value" id="statCompleted">—</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon failed">❌</div>
-          <div class="stat-info"><div class="value" id="statFailed">—</div><div class="label">Failed</div></div>
+        <div class="stat-card c-failed" role="listitem">
+          <div class="stat-card__label">failed</div>
+          <div class="stat-card__value" id="statFailed">—</div>
         </div>
       </div>
 
-      <!-- Worker Grid -->
-      <div class="section-header">
-        <span class="section-title">⚙ Worker Nodes</span>
-        <span style="font-size:.75rem;color:var(--text-muted)">Auto-refreshes every 5s</span>
+      <div class="section-head">
+        <h3>Worker nodes</h3>
       </div>
-      <div class="worker-grid" id="workerGrid">
-        <div class="spinner"></div>
+      <div class="worker-grid" id="workerGrid" aria-live="polite" aria-label="Worker nodes">
+        <div class="spinner" aria-label="Loading workers"></div>
       </div>
 
-      <!-- Recent Jobs (Overview snapshot — no filter, top 10) -->
-      <div class="section-header">
-        <span class="section-title">📋 Recent Jobs</span>
-        <a href="#" class="btn-ghost" style="font-size:.78rem" data-tab-trigger="tabJobs">View all →</a>
+      <div class="section-head">
+        <h3>Recent jobs</h3>
+        <a href="#" class="link t-small" data-tab-trigger="tabJobs">View all</a>
       </div>
-      <div class="table-card">
-        <table>
+      <div class="table-wrap">
+        <table aria-label="Recent jobs">
           <thead>
             <tr>
-              <th>ID</th><th>Name</th><th>Type</th><th>Priority</th>
-              <th>Status</th><th>Worker</th><th>Submitted</th><th>Actions</th>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Status</th>
+              <th scope="col">Worker</th>
+              <th scope="col">Submitted</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody id="recentJobsBody">
-            <tr><td colspan="8" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+            <tr><td colspan="8" style="text-align:center;padding:32px"><div class="spinner" aria-label="Loading"></div></td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Submit Job Tab -->
+    <!-- Submit job -->
     <div class="tab-pane" id="tabSubmit">
-      <div style="max-width:560px">
-        <div class="section-header"><span class="section-title">➕ Submit New Job</span></div>
-        <div class="table-card" style="padding:1.5rem">
-          <div id="jobFormAlert"></div>
-          <form id="submitJobForm">
+      <div class="page-header">
+        <h2>Submit a job</h2>
+      </div>
+      <div class="card" style="max-width:540px">
+        <div id="jobFormAlert" role="alert" aria-live="polite"></div>
+        <form id="submitJobForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="jobName">Job name</label>
+            <input id="jobName" class="form-control" type="text" autocomplete="off" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobDesc">Description <span class="t-small">(optional)</span></label>
+            <textarea id="jobDesc" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Job Name *</label>
-              <input id="jobName" class="form-control-custom" type="text" placeholder="e.g. Nightly Report" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Description</label>
-              <textarea id="jobDesc" class="form-control-custom" rows="2" placeholder="Optional description"></textarea>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-              <div class="form-group">
-                <label class="form-label">Task Type *</label>
-                <select id="jobType" class="form-control-custom" required>
-                  <option value="batch_calculation">Batch Calculation</option>
-                  <option value="data_processing">Data Processing</option>
-                  <option value="file_analysis">File Analysis</option>
-                  <option value="custom_command">Custom Command / URL Check</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Priority *</label>
-                <select id="jobPriority" class="form-control-custom" required>
-                  <option value="High">High</option>
-                  <option value="Medium" selected>Medium</option>
-                  <option value="Low">Low</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Payload / Input</label>
-              <textarea id="jobPayload" class="form-control-custom" rows="3"
-                placeholder="batch_calculation: number (e.g. 10000) | data_processing: CSV rows | file_analysis: text | custom_command: URL or 'fail'"></textarea>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Max Retries (0–3)</label>
-              <select id="jobRetries" class="form-control-custom">
-                <option value="0">0 (no retry)</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
+              <label class="form-label" for="jobType">Task type</label>
+              <select id="jobType" class="form-control" required>
+                <option value="batch_calculation">Batch calculation</option>
+                <option value="data_processing">Data processing</option>
+                <option value="file_analysis">File analysis</option>
+                <option value="custom_command">Custom command / URL check</option>
               </select>
             </div>
-            <button type="submit" class="btn-primary-custom" style="width:100%;padding:.65rem">
-              🚀 Submit Job
-            </button>
-          </form>
-        </div>
+            <div class="form-group">
+              <label class="form-label" for="jobPriority">Priority</label>
+              <select id="jobPriority" class="form-control" required>
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobPayload">Payload / input</label>
+            <textarea id="jobPayload" class="form-control" rows="3" placeholder="batch_calculation: number · data_processing: CSV rows · file_analysis: text · custom_command: URL or 'fail'"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobRetries">Max retries</label>
+            <select id="jobRetries" class="form-control">
+              <option value="0">0 — no retry</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Submit job</button>
+        </form>
       </div>
     </div>
 
-    <!-- Jobs Tab -->
+    <!-- Job history -->
     <div class="tab-pane" id="tabJobs">
-      <div class="section-header"><span class="section-title">📋 Job History</span></div>
-      <div class="table-card">
+      <div class="page-header">
+        <h2>Job history</h2>
+      </div>
+      <div class="table-wrap">
         <div class="table-toolbar">
-          <input class="search-input" id="jobSearch" placeholder="🔍 Search jobs...">
-          <select class="filter-select" id="jobStatusFilter">
-            <option value="">All Statuses</option>
+          <input class="input-search" id="jobSearch" type="search" placeholder="Search jobs…" aria-label="Search jobs">
+          <select class="input-select" id="jobStatusFilter" aria-label="Filter by status">
+            <option value="">All statuses</option>
             <option value="Pending">Pending</option>
             <option value="Running">Running</option>
             <option value="Completed">Completed</option>
             <option value="Failed">Failed</option>
           </select>
         </div>
-        <table>
+        <table aria-label="Job history">
           <thead>
             <tr>
-              <th>ID</th><th>Name</th><th>Type</th><th>Priority</th>
-              <th>Status</th><th>Worker</th><th>Submitted</th><th>Actions</th>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Type</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Status</th>
+              <th scope="col">Worker</th>
+              <th scope="col">Submitted</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody id="jobsTableBody">
-            <tr><td colspan="8" style="text-align:center;padding:2rem"><div class="spinner"></div></td></tr>
+            <tr><td colspan="8" style="text-align:center;padding:32px"><div class="spinner" aria-label="Loading"></div></td></tr>
           </tbody>
         </table>
       </div>
     </div>
+
   </main>
 </div>
 
-<!-- Job Detail Modal -->
-<div class="modal-overlay" id="jobModal">
+<!-- Job detail modal -->
+<div class="modal-overlay" id="jobModal" role="dialog" aria-modal="true" aria-labelledby="modalJobTitle">
   <div class="modal-box">
     <div class="modal-header">
-      <span class="modal-title" id="modalJobTitle">Job Details</span>
-      <button class="btn-icon" id="closeJobModal" style="font-size:1.2rem">✕</button>
+      <span class="modal-title" id="modalJobTitle">Job details</span>
+      <button class="btn btn--secondary btn--sm" id="closeJobModal" aria-label="Close job details">Close</button>
     </div>
     <div id="modalJobBody"></div>
   </div>
 </div>
 
 <script>
-  // Wire sidebar links to tabs
-  document.querySelectorAll('[data-tab-trigger]').forEach(link => {
-    link.addEventListener('click', e => {
+  // Sidebar collapse
+  const sidebar = document.getElementById('sidebar');
+  const toggleBtn = document.getElementById('sidebarToggle');
+  const STORAGE_KEY = 'sidebar-collapsed';
+
+  if (localStorage.getItem(STORAGE_KEY) === '1') {
+    sidebar.classList.add('collapsed');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.setAttribute('aria-label', 'Expand sidebar');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const isCollapsed = sidebar.classList.toggle('collapsed');
+    toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+    toggleBtn.setAttribute('aria-label', isCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    localStorage.setItem(STORAGE_KEY, isCollapsed ? '1' : '0');
+  });
+
+  // Tab switching — sidebar + nav links
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelectorAll('[data-tab-trigger]').forEach(a => {
+      const isActive = a.dataset.tabTrigger === tabId;
+      a.classList.toggle('active', isActive);
+      if (a.tagName === 'A') a.setAttribute('aria-current', isActive ? 'page' : 'false');
+    });
+  }
+
+  document.querySelectorAll('[data-tab-trigger]').forEach(el => {
+    el.addEventListener('click', e => {
       e.preventDefault();
-      const tabId = link.dataset.tabTrigger;
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
-      link.classList.add('active');
+      switchTab(el.dataset.tabTrigger);
     });
   });
 </script>
