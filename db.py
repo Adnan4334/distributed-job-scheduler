@@ -30,10 +30,10 @@ def get_conn():
 
 def query(sql, params=None, fetch=None, commit=False):
     """
-    fetch=None  -> execute only (INSERT/UPDATE/DELETE)
+    fetch=None  -> execute only (INSERT/UPDATE/DELETE), returns lastrowid
     fetch='one' -> fetchone()
     fetch='all' -> fetchall()
-    Returns lastrowid for INSERT when fetch=None.
+    fetch='rowcount' -> cur.rowcount (affected rows)
     """
     conn = get_conn()
     try:
@@ -43,6 +43,8 @@ def query(sql, params=None, fetch=None, commit=False):
             result = cur.fetchone()
         elif fetch == 'all':
             result = cur.fetchall()
+        elif fetch == 'rowcount':
+            result = cur.rowcount
         else:
             result = cur.lastrowid
         if commit:

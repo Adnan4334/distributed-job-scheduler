@@ -243,6 +243,9 @@ p  { margin: 0; }
   gap: var(--s-2);
 }
 
+/* Responsive nav labels — short text shows on mobile via media query */
+.nav-narrow { display: none; }
+
 /* ---- App shell ---- */
 .app-shell {
   display: flex;
@@ -1014,14 +1017,110 @@ textarea.form-control { resize: vertical; min-height: 80px; line-height: 1.5; }
 .detail-row:last-child { border-bottom: none; }
 .detail-row__label { color: var(--p-muted); }
 
+/* ---- Mobile bottom tab bar ---- */
+.mobile-tabs {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--p-surface);
+  border-top: 1px solid var(--p-line);
+  padding: 6px max(8px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));
+  z-index: 300;
+  gap: 2px;
+  box-shadow: 0 -4px 16px rgba(11,12,14,0.06);
+}
+
+.mobile-tabs a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 2px;
+  border-radius: var(--r-sm);
+  color: var(--p-muted);
+  text-decoration: none;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-tabs a svg {
+  width: 20px; height: 20px;
+}
+
+.mobile-tabs a.active {
+  color: var(--p-action);
+  background: rgba(31,45,230,0.07);
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 768px) {
   .sidebar { display: none; }
-  .main-content { padding: var(--s-5); }
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .main-content {
+    padding: var(--s-5) var(--s-4) calc(84px + env(safe-area-inset-bottom));
+  }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); gap: var(--s-3); }
+  .stat-card__value { font-size: 30px; }
   .form-grid-2 { grid-template-columns: 1fr; }
-  .app-nav { padding: 0 var(--s-5); }
+  .app-nav {
+    padding: 0 var(--s-3);
+    gap: var(--s-2);
+  }
   .nav__links { display: none; }
+  .nav__user { display: none; }
+  .nav__actions { gap: var(--s-2); }
+  .nav__logo { font-size: 14px; gap: var(--s-2); }
+  .nav__logo-mark { width: 28px; height: 28px; font-size: 14px; }
+  .app-nav .btn--sm { height: 34px; padding: 0 var(--s-3); font-size: 12px; }
+  .app-nav .notif-btn { width: 32px; height: 32px; }
+  .nav-narrow { display: inline; }
+  .nav-wide { display: none; }
+  .admin-badge { font-size: 9px; padding: 2px 5px; }
+  .worker-grid { grid-template-columns: 1fr; }
+
+  /* Show the bottom tab bar instead of the sidebar */
+  .mobile-tabs { display: flex; }
+
+  /* Tables scroll horizontally instead of breaking the layout */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 640px; }
+  thead th, tbody td { padding: 10px 12px; }
+
+  /* Notification dropdown becomes a bottom sheet */
+  .notif-dropdown {
+    position: fixed;
+    top: auto; right: 0; left: 0; bottom: 0;
+    width: 100%;
+    max-height: 55vh;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    box-shadow: 0 -8px 32px rgba(11,12,14,0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Modal nearly fullscreen */
+  .modal-overlay { padding: var(--s-3); align-items: flex-end; }
+  .modal-box {
+    max-height: 92vh;
+    padding: var(--s-5);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+
+  .card { padding: var(--s-5); }
+  .login-card { padding: var(--s-6) var(--s-5); }
+  .page-header { margin-bottom: var(--s-5); }
+  h1 { font-size: 28px; }
+}
+
+/* Narrow phones */
+@media (max-width: 400px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-card { padding: var(--s-4); }
+  .stat-card__value { font-size: 24px; }
+  .mobile-tabs a span { font-size: 9.5px; }
+  .nav__logo-text { display: none; }
+  .nav__logo { font-size: 0; gap: 0; }
 }
 
 /* ---- Focus ring ---- */

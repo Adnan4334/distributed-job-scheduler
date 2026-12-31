@@ -77,12 +77,19 @@ function debounce(fn, ms) {
     const btn = regForm.querySelector('button[type=submit]');
     btn.disabled = true;
     try {
+      const username = document.getElementById('regUser').value.trim();
       await API.post('/api/auth/register', {
-        username: document.getElementById('regUser').value,
+        username: username,
         password: document.getElementById('regPass').value,
       });
-      showAlert('regAlert', 'Registered! Please log in.', 'success');
+      // Clear the registration form and switch to the login tab
+      document.getElementById('regUser').value = '';
+      document.getElementById('regPass').value = '';
       tabLogin.click();
+      // Show the success notice on the login pane (visible after the switch)
+      showAlert('loginAlert', `Registration successful — account "${username}" created. Please log in.`, 'success');
+      document.getElementById('loginUser').value = username;
+      document.getElementById('loginPass').focus();
     } catch (err) {
       showAlert('regAlert', err.message);
     } finally {

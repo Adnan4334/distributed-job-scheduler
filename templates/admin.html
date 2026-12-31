@@ -17,7 +17,7 @@
 <header class="app-nav" role="banner">
   <a href="/admin" class="nav__logo" aria-label="Job Scheduler admin home">
     <span class="nav__logo-mark" aria-hidden="true">⚡</span>
-    Job Scheduler
+    <span class="nav__logo-text">Job Scheduler</span>
     <span class="admin-badge">ADMIN</span>
   </a>
 
@@ -26,8 +26,8 @@
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       {{ username }}
     </span>
-    <a href="/dashboard" class="btn btn--secondary btn--sm">User view</a>
-    <button class="btn btn--secondary btn--sm" id="adminLogoutBtn">Sign out</button>
+    <a href="/dashboard" class="btn btn--secondary btn--sm"><span class="nav-wide">User view</span><span class="nav-narrow">User</span></a>
+    <button class="btn btn--secondary btn--sm" id="adminLogoutBtn"><span class="nav-wide">Sign out</span><span class="nav-narrow">Exit</span></button>
   </div>
 </header>
 
@@ -209,6 +209,30 @@
   </main>
 </div>
 
+<!-- Mobile bottom tab bar (visible on small screens only) -->
+<nav class="mobile-tabs" aria-label="Admin sections">
+  <a href="#" data-tab-trigger="tabOverview" aria-current="page">
+    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
+    <span>Overview</span>
+  </a>
+  <a href="#" data-tab-trigger="tabWorkers">
+    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.5" y="4.5" width="15" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 9v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Workers</span>
+  </a>
+  <a href="#" data-tab-trigger="tabJobs">
+    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h8M5 9h8M5 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Jobs</span>
+  </a>
+  <a href="#" data-tab-trigger="tabUsers">
+    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="7" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M1 16c0-3.314 2.686-5 6-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 11v6M10 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Users</span>
+  </a>
+  <a href="#" data-tab-trigger="tabSettings">
+    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.42 1.42M13.36 13.36l1.42 1.42M3.22 14.78l1.42-1.42M13.36 4.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Settings</span>
+  </a>
+</nav>
+
 <!-- Admin job modal -->
 <div class="modal-overlay" id="adminJobModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
   <div class="modal-box">
@@ -247,6 +271,7 @@
       a.classList.toggle('active', isActive);
       if (a.tagName === 'A') a.setAttribute('aria-current', isActive ? 'page' : 'false');
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (tabId === 'tabWorkers'  && typeof loadAdminWorkers !== 'undefined') loadAdminWorkers();
     if (tabId === 'tabJobs'     && typeof loadAdminJobs    !== 'undefined') loadAdminJobs();
     if (tabId === 'tabUsers'    && typeof loadAdminUsers   !== 'undefined') loadAdminUsers();

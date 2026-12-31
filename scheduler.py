@@ -49,7 +49,7 @@ class Scheduler:
     def _requeue_orphaned_jobs(self):
         """Re-queue Running jobs whose worker just went offline."""
         orphans = query(
-            """SELECT j.id FROM jobs j
+            """SELECT j.id, j.assigned_worker_id AS worker_id FROM jobs j
                JOIN workers w ON j.assigned_worker_id = w.id
                WHERE j.status='Running' AND w.status='offline'""",
             fetch='all'
@@ -59,6 +59,11 @@ class Scheduler:
                 "UPDATE jobs SET status='Pending', assigned_worker_id=NULL, started_at=NULL WHERE id=%s",
                 (row['id'],), commit=True
             )
+            if row['worker_id']:
+                query(
+                    "UPDATE workers SET active_jobs=GREATEST(active_jobs-1,0) WHERE id=%s",
+                    (row['worker_id'],), commit=True
+                )
             log.warning(f"Re-queued orphaned job {row['id']}")
 
     # ------------------------------------------------------------------ #
@@ -66,7 +71,9 @@ class Scheduler:
     # ------------------------------------------------------------------ #
     def _retry_failed_jobs(self):
         failed = query(
-            "SELECT id, retry_count, max_retries FROM jobs WHERE status='Failed' AND retry_count < max_retries",
+            """SELECT id, retry_count, max_retries FROM jobs
+               WHERE status='Failed' AND retry_count < max_retries
+                 AND (output_log IS NULL OR output_log NOT LIKE 'Cancelled by user%')""",
             fetch='all'
         )
         for job in failed:
@@ -121,10 +128,12 @@ class Scheduler:
             worker = self._pick_worker(workers, policy)
             if not worker:
                 break
-            query(
+            claimed = query(
                 "UPDATE jobs SET status='Running', assigned_worker_id=%s, started_at=NOW() WHERE id=%s AND status='Pending'",
-                (worker['id'], job['id']), commit=True
+                (worker['id'], job['id']), fetch='rowcount', commit=True
             )
+            if not claimed:
+                continue   # job was cancelled/re-queued in between; skip it
             query(
                 "UPDATE workers SET active_jobs=active_jobs+1 WHERE id=%s",
                 (worker['id'],), commit=True

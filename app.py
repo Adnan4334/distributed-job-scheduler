@@ -173,7 +173,19 @@ def cancel_job(job_id):
         return jsonify(error='Forbidden'), 403
     if job['status'] not in ('Pending', 'Running'):
         return jsonify(error='Cannot cancel a completed/failed job'), 400
-    query("UPDATE jobs SET status='Failed', output_log='Cancelled by user' WHERE id=%s", (job_id,), commit=True)
+    # Claim the job atomically so a worker cannot post a result in between.
+    claimed = query(
+        "UPDATE jobs SET status='Failed', output_log='Cancelled by user', completed_at=NOW() "
+        "WHERE id=%s AND status IN ('Pending','Running')",
+        (job_id,), fetch='rowcount', commit=True
+    )
+    if not claimed:
+        return jsonify(error='Job already finished'), 409
+    if job['assigned_worker_id']:
+        query("UPDATE workers SET active_jobs=GREATEST(active_jobs-1,0) WHERE id=%s",
+              (job['assigned_worker_id'],), commit=True)
+    query("INSERT INTO notifications (user_id, message) VALUES (%s,%s)",
+          (job['submitted_by'], f"Job '{job['name']}' cancelled."), commit=True)
     return jsonify(message='Cancelled')
 
 # ------------------------------------------------------------------ #
@@ -210,7 +222,7 @@ def register_worker():
     d = request.json
     existing = query("SELECT id FROM workers WHERE name=%s", (d['name'],), fetch='one')
     if existing:
-        query("UPDATE workers SET host=%s, capacity=%s, status='online', last_heartbeat=NOW() WHERE name=%s",
+        query("UPDATE workers SET host=%s, capacity=%s, status='online', active_jobs=0, last_heartbeat=NOW() WHERE name=%s",
               (d['host'], d.get('capacity', 2), d['name']), commit=True)
         wid = existing['id']
     else:
@@ -251,8 +263,14 @@ def poll_jobs(worker_name):
 def submit_result(job_id):
     d = request.json
     status, log_output = d.get('status'), d.get('output_log', '')
-    query("UPDATE jobs SET status=%s, output_log=%s, completed_at=NOW() WHERE id=%s",
-          (status, log_output, job_id), commit=True)
+    # Only accept results while the job is still Running. If it was cancelled
+    # or re-queued (orphaned), the stale result must be dropped.
+    updated = query(
+        "UPDATE jobs SET status=%s, output_log=%s, completed_at=NOW() WHERE id=%s AND status='Running'",
+        (status, log_output, job_id), fetch='rowcount', commit=True
+    )
+    if not updated:
+        return jsonify(ok=False, reason='Job no longer running (cancelled or re-queued)'), 409
     job = query("SELECT assigned_worker_id, submitted_by, name FROM jobs WHERE id=%s", (job_id,), fetch='one')
     if job:
         if job['assigned_worker_id']:

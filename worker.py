@@ -172,10 +172,13 @@ class Worker:
             output = f"ERROR: {e}"
             status = 'Failed'
             log.error(f"Job {jid} failed: {e}")
-        self._post(f'/api/jobs/{jid}/result', {
+        resp = self._post(f'/api/jobs/{jid}/result', {
             'status': status,
             'output_log': output
         })
+        if resp.get('ok') is False:
+            log.warning(f"Job {jid} result rejected by master: {resp.get('reason', 'unknown')} "
+                        f"(job was cancelled or re-queued elsewhere)")
         with self._lock:
             self.active_jobs.discard(jid)
 
